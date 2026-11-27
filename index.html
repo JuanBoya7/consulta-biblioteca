@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca · consulta</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f78'/%3E%3Cpath d='M9 8h5v16H9zM16 8h3v16h-3zM21 9l3-1 3 15-3 1z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f6f8f8; --surface-alt:#eef2f2; --border:#dde5e5;
+  --ink:#16232b; --ink-soft:#4b5c63; --ink-faint:#7d8c91;
+  --accent:#1f6f78; --accent-dark:#134349; --accent-soft:#e2eff0;
+  --rojo:#a3342b; --rojo-soft:#fbecea; --ambar:#b8722a; --ambar-soft:#fbf1e4;
+  --radio:10px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:26px 16px 70px}
+h1{font-size:1.65rem;margin:0 0 2px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.estado{color:var(--ink-faint);font-size:.88rem;margin:2px 0 0;min-height:1.3em}
+.estado b{color:var(--ink-soft);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radio);padding:16px;margin:16px 0}
+.buscar{display:flex;gap:8px}
+.buscar input{flex:1;font-size:1.08rem;padding:11px 12px}
+.fila{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;align-items:flex-end}
+.campo{display:flex;flex-direction:column;gap:4px;min-width:180px;flex:1}
+.campo.chico{flex:0 0 auto;min-width:0}
+label,.rot{font-size:.82rem;font-weight:600;color:var(--ink-soft)}
+select,input[type=search],input[type=text]{font:inherit;border:1px solid var(--border);border-radius:8px;padding:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+.prim{background:var(--accent);color:#fff;font-weight:600}
+.prim:hover:not(:disabled){background:var(--accent-dark)}
+.sec{background:var(--surface-alt);color:var(--ink)}
+.sec:hover:not(:disabled){background:var(--accent-soft)}
+.mini{font-size:.84rem;padding:5px 10px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#fff}
+.seg label{display:flex;align-items:center;gap:6px;padding:7px 11px;cursor:pointer;font-weight:500;color:var(--ink);font-size:.9rem}
+.seg label+label{border-left:1px solid var(--border)}
+.seg input{accent-color:var(--accent);margin:0}
+.seg label.off{color:var(--ink-faint);cursor:not-allowed}
+.casilla{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:500;color:var(--ink);font-size:.9rem;cursor:pointer}
+.casilla input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.casilla.off{color:var(--ink-faint);cursor:not-allowed}
+.qen{font-size:.86rem;color:var(--ink-soft);margin:0 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:2px 4px 2px 10px;font-size:.82rem;font-weight:600}
+.chip button{background:none;padding:0 6px;color:var(--accent-dark);font-size:1rem;line-height:1}
+.cabres{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.cabres p{margin:0;color:var(--ink-soft);font-size:.92rem}
+.vacio{color:var(--ink-faint);text-align:center;padding:40px 10px}
+.res{border:1px solid var(--border);border-radius:var(--radio);padding:14px 16px;margin:10px 0;background:#fff}
+.res .libro{font-weight:700;color:var(--ink);line-height:1.3}
+.res .libro small{font-weight:400;color:var(--ink-soft)}
+.miga{font-size:.84rem;color:var(--accent-dark);margin:3px 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.78rem;color:var(--ink-faint);margin-bottom:8px}
+.barra{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--surface-alt);vertical-align:middle;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--accent)}
+.tag{border:1px solid var(--border);border-radius:5px;padding:0 6px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;font-size:.7rem}
+.tag.en{border-color:var(--ambar);color:var(--ambar)}
+.texto{font-size:.95rem;color:var(--ink);overflow-wrap:anywhere}
+.texto p{margin:0 0 .6em}
+.texto .h{font-weight:700;margin:.4em 0 .3em}
+.texto pre{white-space:pre-wrap;font:.82rem/1.4 ui-monospace,Consolas,monospace;background:var(--surface);padding:6px 8px;border-radius:6px;margin:0 0 .6em}
+.texto mark{background:#fff1b8;color:inherit;padding:0 1px;border-radius:2px}
+.corto{max-height:11.5em;overflow:hidden;position:relative}
+.corto::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3em;background:linear-gradient(transparent,#fff)}
+.trad{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;padding:8px 12px;margin-top:10px;font-size:.95rem}
+.trad .rot{display:block;margin-bottom:4px;color:var(--accent-dark)}
+.acciones{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.error{background:var(--rojo-soft);color:var(--rojo);border-radius:8px;padding:8px 12px;font-size:.9rem;margin-top:8px}
+.cargando{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:g 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes g{to{transform:rotate(360deg)}}
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:.9rem;z-index:50;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+/* Lector */
+#lector{position:fixed;inset:0;background:rgba(22,35,43,.38);z-index:20;display:flex;justify-content:center}
+#lector .hoja{background:#fff;width:min(1280px,100%);height:100%;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(0,0,0,.2)}
+.lcab{padding:14px 20px 10px;border-bottom:1px solid var(--border);background:var(--surface)}
+.lcab .t1{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.lcab h2{font-size:1.1rem;margin:0;color:var(--ink);line-height:1.3}
+.lcab h2 small{font-weight:400;color:var(--ink-soft)}
+.lcab .tramo{font-size:.88rem;color:var(--accent-dark);margin:3px 0 8px}
+.lbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbar .esp{flex:1}
+.lcuerpo{flex:1;overflow:auto;padding:0 20px 40px}
+.lfila{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:10px 0;border-bottom:1px solid var(--surface-alt)}
+.lfila.uno{grid-template-columns:1fr;max-width:780px;margin:0 auto}
+.lfila.centro{background:linear-gradient(90deg,#fff8e1,#fffdf6);margin:0 -20px;padding:10px 20px;border-left:4px solid var(--ambar)}
+.lfila .sec-t{grid-column:1/-1;font-size:.8rem;font-weight:700;color:var(--accent-dark);letter-spacing:.02em;margin-top:6px}
+.lfila .der{color:var(--ink)}
+.lfila .der .pend{color:var(--ink-faint);font-size:.88rem}
+.lcols{display:grid;grid-template-columns:1fr 1fr;gap:22px;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;padding:10px 0 2px;position:sticky;top:0;background:#fff;z-index:1;border-bottom:1px solid var(--border)}
+.lnota{font-size:.85rem;color:var(--ambar);background:var(--ambar-soft);padding:6px 10px;border-radius:6px;margin:10px 0}
+.lpie{display:flex;justify-content:center;gap:10px;padding:16px 0}
+@media (max-width:760px){
+  .lfila,.lcols{grid-template-columns:1fr;gap:8px}
+  .lcols{display:none}
+  .lfila .der:not(:empty){border-left:3px solid var(--accent);padding-left:10px}
+  .buscar{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Biblioteca personal</div>
+  <h1>Consultar la biblioteca</h1>
+  <p class="estado" id="estado"><span class="cargando"></span>Conectando con el índice…</p>
+
+  <form class="panel" id="form" autocomplete="off">
+    <div class="buscar">
+      <input type="search" id="q" placeholder="Pregunte o escriba un tema: desesperanza creativa, alianza terapéutica, baremos del PHQ-9…" aria-label="Buscar en la biblioteca">
+      <button class="prim" type="submit" id="btnBuscar">Buscar</button>
+    </div>
+    <div class="fila">
+      <div class="campo">
+        <label for="carpeta">Carpeta</label>
+        <select id="carpeta"><option value="">Toda la biblioteca</option></select>
+      </div>
+      <div class="campo">
+        <label for="libro">Libro</label>
+        <input type="text" id="libro" list="libros" placeholder="Todos los libros de la carpeta">
+        <datalist id="libros"></datalist>
+      </div>
+      <div class="campo chico">
+        <label for="idioma">Pasajes en</label>
+        <select id="idioma" title="Con «español e inglés» se busca también entre los libros en inglés y se intercalan">
+          <option value="todos">Español e inglés</option><option value="es">Solo español</option><option value="en">Solo inglés</option>
+        </select>
+      </div>
+      <div class="campo chico">
+        <label for="n">Resultados</label>
+        <select id="n"><option>8</option><option selected>12</option><option>20</option><option>40</option></select>
+      </div>
+      <div class="campo chico">
+        <span class="rot">Traducir con</span>
+        <div class="seg" id="modos">
+          <label id="lblLocal" title="Modelo inglés-español en este equipo, sin conexión"><input type="radio" name="modo" value="local" checked> Este equipo</label>
+          <label id="lblClaude" title="Claude (Sonnet) con su suscripción: más fiel, tarda unos segundos"><input type="radio" name="modo" value="claude"> Claude</label>
+        </div>
+      </div>
+    </div>
+    <label class="casilla" id="lblIngles" title="La pregunta se traduce al inglés (en este equipo, al instante; con Claude si lo eligió arriba) y con esa versión se busca en los libros en inglés: encuentra mucho más que la pregunta en español">
+      <input type="checkbox" id="ingles"> Buscar en los libros en inglés con la pregunta traducida
+    </label>
+  </form>
+
+  <section id="zonaRes">
+    <p class="vacio">Busque en español: la búsqueda por significado encuentra también los pasajes en inglés.<br>Para términos técnicos exactos, pruebe además el término en inglés.</p>
+  </section>
+</main>
+
+<div id="lector" hidden>
+  <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="lTitulo">
+    <div class="lcab">
+      <div class="t1">
+        <h2 id="lTitulo"></h2>
+        <button class="sec mini" id="lCerrar" title="Cerrar (Esc)">Cerrar ✕</button>
+      </div>
+      <div class="tramo" id="lTramo"></div>
+      <div class="lbar">
+        <div class="seg" id="lModos">
+          <label><input type="radio" name="lmodo" value="contexto"> Contexto</label>
+          <label><input type="radio" name="lmodo" value="seccion"> Sección</label>
+          <label><input type="radio" name="lmodo" value="capitulo"> Capítulo</label>
+        </div>
+        <button class="sec mini" id="lPrev">◀ Anterior</button>
+        <button class="sec mini" id="lNext">Siguiente ▶</button>
+        <span class="esp"></span>
+        <button class="prim mini" id="lTraducir">Traducir todo</button>
+        <button class="sec mini" id="lCita">Copiar cita</button>
+      </div>
+    </div>
+    <div class="lcuerpo" id="lCuerpo"></div>
+  </div>
+</div>
+<div id="aviso" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+// Abierta desde la web (GitHub Pages), la página pide los datos al servidor de este equipo.
+const WEB = location.protocol === "https:";
+const BASE = WEB ? "http://127.0.0.1:8771" : "";
+const API = async (ruta, opciones) => {
+  const r = await fetch(BASE + ruta, opciones);
+  const d = await r.json().catch(() => ({error: `Respuesta inesperada (${r.status})`}));
+  if (!r.ok || d.error) throw new Error(d.error || `Error ${r.status}`);
+  return d;
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sinTildes = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const IDIOMA = {en: "inglés", es: "español", pt: "portugués", de: "alemán"};
+const VIA = {ambas: "palabras y significado", palabras: "palabras", significado: "significado"};
+
+let ESTADO = {local: false, claude: false, listo: false};
+let LIBROS = [], MAPA_LIBROS = new Map();
+let RESULTADOS = [];
+const TRAD = new Map();          // id de fragmento -> {texto, modo}
+let consultaActual = "", consultaEn = "";
+
+/* ---------- Texto: limpieza, marcado ligero y resaltado ---------- */
+function limpio(t) {
+  return t.replace(/<!--[\s\S]*?-->/g, " ").replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "")
+          .replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+function enLinea(s) {
+  return s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])[_*]([^_*\n]+?)[_*](?=[\s).,;:]|$)/g, "$1<i>$2</i>");
+}
+function marcar(html, terminos) {
+  if (!terminos.length) return html;
+  // resalta en el texto (no dentro de etiquetas), sin distinguir tildes ni mayúsculas
+  return html.replace(/(^|>)([^<]+)/g, (m, a, txt) => {
+    const base = sinTildes(txt);
+    let out = "", i = 0;
+    const re = new RegExp("\\b(" + terminos.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\w*", "g");
+    let x;
+    while ((x = re.exec(base))) { out += txt.slice(i, x.index) + "<mark>" + txt.slice(x.index, x.index + x[0].length) + "</mark>"; i = x.index + x[0].length; }
+    return a + out + txt.slice(i);
+  });
+}
+function md(t, terminos = []) {
+  const bloques = limpio(t).split(/\n\s*\n/);
+  const html = bloques.map(b => {
+    const lineas = b.split("\n");
+    if (lineas.filter(l => l.trim().startsWith("|")).length >= Math.max(1, lineas.length / 2))
+      return "<pre>" + esc(b.replace(/^\s*\|?[-:| ]+\|?\s*$/gm, "").trim()) + "</pre>";
+    const h = b.match(/^#{1,6}\s+(.*)$/);
+    if (h && lineas.length === 1) return `<div class="h">${enLinea(esc(h[1]))}</div>`;
+    return "<p>" + lineas.map(l => enLinea(esc(l))).join("<br>") + "</p>";
+  }).join("");
+  return marcar(html, terminos);
+}
+function terminosDe(q) {
+  const vacias = new Set("a al como con de del el en es la las lo los o para por que se su sus un una y the and of to in for with is are what".split(" "));
+  return sinTildes(q).split(/[^\p{L}\p{N}-]+/u).filter(w => w.length > 2 && !vacias.has(w)).map(w => w.length > 5 ? w.slice(0, w.length - 1) : w);
+}
+
+/* ---------- Citas ---------- */
+function cita(libro, seccion) {
+  const nombre = (libro.autor || "").replace(/[.\s]+$/, "");
+  const autor = nombre ? nombre + (libro.anio ? ` (${libro.anio}).` : ".") : (libro.anio ? `(${libro.anio}).` : "");
+  // la ruta de encabezados suele empezar con el título del libro: no se repite
+  const partes = (seccion || "").split(" > ").filter(Boolean);
+  if (partes.length > 1 && sinTildes(partes[0]) === sinTildes(libro.titulo)) partes.shift();
+  const sec = partes.join(" > ");
+  return `${autor ? autor + " " : ""}${libro.titulo.replace(/\.$/, "")}.${sec ? ` Sección: «${sec}».` : ""}`;
+}
+async function copiar(texto, msg = "Cita copiada") {
+  try { await navigator.clipboard.writeText(texto); }
+  catch {
+    const ta = document.createElement("textarea"); ta.value = texto; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  aviso(msg);
+}
+let tAviso;
+function aviso(msg) { const a = $("#aviso"); a.textContent = msg; a.hidden = false; clearTimeout(tAviso); tAviso = setTimeout(() => a.hidden = true, 2200); }
+
+/* ---------- Estado y catálogo ---------- */
+function modo() { return document.querySelector("input[name=modo]:checked").value; }
+async function verEstado() {
+  try {
+    const e = await API("/api/estado");
+    ESTADO = e;
+    const ix = e.indice;
+    $("#estado").innerHTML = e.error ? `<span style="color:var(--rojo)">No se pudo abrir el índice: ${esc(e.error)}</span>`
+      : e.listo ? `<b>${ix.documentos.toLocaleString("es")}</b> documentos · <b>${ix.fragmentos.toLocaleString("es")}</b> pasajes`
+                  + (ix.vector_pendiente ? ` · ${ix.vector_pendiente.toLocaleString("es")} aún sin búsqueda por significado` : "")
+      : `<span class="cargando"></span>Preparando la búsqueda por significado (la primera vez tarda cerca de un minuto)…`;
+    const lbl = $("#lblLocal"), inp = lbl.querySelector("input");
+    inp.disabled = !e.local; lbl.classList.toggle("off", !e.local);
+    lbl.title = e.local ? "Modelo inglés-español en este equipo, sin conexión" : "No disponible: " + e.local_motivo;
+    const lc = $("#lblClaude"), ic = lc.querySelector("input");
+    ic.disabled = !e.claude; lc.classList.toggle("off", !e.claude);
+    const puede = e.pregunta_local || e.claude;
+    $("#ingles").disabled = !puede; $("#lblIngles").classList.toggle("off", !puede);
+    $("#ingles").checked = puede && localStorage.getItem("biblioteca-ingles") !== "0";
+    if (!e.local && e.claude) ic.checked = true;
+    if (!e.listo && !e.error) setTimeout(verEstado, 2500);
+    return true;
+  } catch (err) {
+    $("#estado").innerHTML = `<span style="color:var(--rojo)">La biblioteca de este equipo no está abierta: haga doble clic en «Consultar biblioteca.cmd» (carpeta «1. Archivos Markdown»). Esta página se conecta sola cuando la abra.</span>`;
+    return false;
+  }
+}
+async function iniciar() {
+  if (!(await verEstado())) return setTimeout(iniciar, 3000);
+  cargarCatalogo().catch(err => $("#zonaRes").innerHTML = `<div class="error">No se pudo leer el catálogo: ${esc(err.message)}</div>`);
+}
+async function cargarCatalogo() {
+  const c = await API("/api/catalogo");
+  LIBROS = c.libros;
+  const sel = $("#carpeta");
+  for (const k of c.carpetas) {
+    const partes = k.split("/");
+    const o = document.createElement("option");
+    o.value = k; o.textContent = "   ".repeat(partes.length - 1) + partes.at(-1);
+    sel.appendChild(o);
+  }
+  llenarLibros();
+  desdeHash();
+}
+function etiquetaLibro(l) { return l.titulo + (l.autor ? " — " + l.autor.split(";")[0] : ""); }
+function llenarLibros() {
+  const pref = $("#carpeta").value;
+  const dl = $("#libros"); dl.innerHTML = ""; MAPA_LIBROS.clear();
+  for (const l of LIBROS) {
+    if (pref && !(l.carpeta === pref || l.carpeta.startsWith(pref + "/"))) continue;
+    let et = etiquetaLibro(l);
+    if (MAPA_LIBROS.has(et)) et += ` (${l.carpeta.split("/").at(-1)})`;
+    MAPA_LIBROS.set(et, l);
+    const o = document.createElement("option"); o.value = et; dl.appendChild(o);
+  }
+}
+function libroElegido() { return MAPA_LIBROS.get($("#libro").value.trim()) || null; }
+
+/* ---------- Búsqueda ---------- */
+function aHash() {
+  const p = new URLSearchParams();
+  if ($("#q").value.trim()) p.set("q", $("#q").value.trim());
+  if ($("#carpeta").value) p.set("carpeta", $("#carpeta").value);
+  const l = libroElegido(); if (l) p.set("ruta", l.ruta);
+  history.replaceState(null, "", p.toString() ? "#" + p : location.pathname);
+}
+function desdeHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get("carpeta")) { $("#carpeta").value = p.get("carpeta"); llenarLibros(); }
+  if (p.get("ruta")) { const l = LIBROS.find(x => x.ruta === p.get("ruta")); if (l) { $("#libro").value = [...MAPA_LIBROS].find(([, v]) => v === l)?.[0] || ""; } }
+  if (p.get("q")) { $("#q").value = p.get("q"); buscar(); }
+}
+async function buscar() {
+  const q = $("#q").value.trim();
+  if (!q) return $("#q").focus();
+  const textoLibro = $("#libro").value.trim(), l = libroElegido();
+  const zona = $("#zonaRes");
+  if (textoLibro && !l) { zona.innerHTML = `<div class="error">No encuentro el libro «${esc(textoLibro)}» en la carpeta elegida. Elíjalo de la lista o deje el campo vacío.</div>`; return; }
+  aHash();
+  consultaActual = q;
+  $("#btnBuscar").disabled = true;
+  zona.innerHTML = `<p class="vacio"><span class="cargando"></span>${ESTADO.listo ? "Buscando…" : "Preparando la búsqueda por significado; la primera tarda cerca de un minuto…"}</p>`;
+  const p = new URLSearchParams({q, n: $("#n").value, idioma: $("#idioma").value});
+  if ($("#carpeta").value) p.set("carpeta", $("#carpeta").value);
+  if (l) p.set("ruta", l.ruta);
+  consultaEn = "";
+  try {
+    if ($("#ingles").checked && !l && $("#idioma").value !== "es") {
+      const conClaude = modo() === "claude" || !ESTADO.pregunta_local;
+      zona.innerHTML = `<p class="vacio"><span class="cargando"></span>${conClaude ? "Claude está traduciendo" : "Traduciendo"} la pregunta al inglés…</p>`;
+      try {
+        consultaEn = (await API("/api/traducir", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({texto: q, modo: conClaude ? "pregunta" : "pregunta-local"})})).traduccion;
+        p.set("q_en", consultaEn);
+      } catch (err) { aviso("No se pudo traducir la pregunta; se busca solo en español"); }
+      if (q !== consultaActual) return;
+      zona.innerHTML = `<p class="vacio"><span class="cargando"></span>Buscando…</p>`;
+    }
+    const d = await API("/api/buscar?" + p);
+    if (q !== consultaActual) return;
+    RESULTADOS = d.resultados;
+    pintarResultados(d.segundos);
+    if (!ESTADO.listo) verEstado();
+  } catch (err) {
+    zona.innerHTML = `<div class="error">${esc(err.message)}</div>`;
+  } finally { $("#btnBuscar").disabled = false; }
+}
+function pintarResultados(seg) {
+  const zona = $("#zonaRes");
+  if (!RESULTADOS.length) { zona.innerHTML = `<p class="vacio">Sin resultados. Pruebe con otras palabras, en inglés, o sin filtros.</p>`; return; }
+  const ajenos = RESULTADOS.filter(r => r.idioma !== "es").length;
+  const enIngles = RESULTADOS.filter(r => r.idioma === "en").length;
+  const filtro = libroElegido() ? `en <b>${esc(libroElegido().titulo)}</b>` : $("#carpeta").value ? `en <b>${esc($("#carpeta").value.split("/").at(-1))}</b>` : "en toda la biblioteca";
+  zona.innerHTML = `<div class="cabres"><p>${RESULTADOS.length} pasajes ${filtro}${enIngles ? ` · ${enIngles} en inglés` : ""}${ajenos > enIngles ? ` · ${ajenos - enIngles} en otro idioma` : ""} · ${seg} s</p>
+    ${ajenos ? `<button class="sec mini" id="tradTodos">Traducir los que no están en español</button>` : ""}</div>` +
+    (consultaEn ? `<p class="qen">En los libros en inglés se buscó: «${esc(consultaEn)}»</p>` : "") +
+    RESULTADOS.map((r, i) => tarjeta(r, i)).join("");
+  $("#tradTodos")?.addEventListener("click", traducirTodos);
+}
+function tarjeta(r, i) {
+  const t = TRAD.get(r.id);
+  return `<article class="res" data-i="${i}">
+    <div class="libro">${esc(r.titulo)}${r.autor ? ` <small>· ${esc(r.autor)}</small>` : ""}${r.anio ? ` <small>(${r.anio})</small>` : ""}</div>
+    <div class="miga">${esc(r.seccion || "—")}</div>
+    <div class="meta"><span title="Pertinencia relativa (fusión de la búsqueda por palabras y por significado)"><span class="barra"><i style="width:${Math.max(6, r.pertinencia * 100)}%"></i></span> ${Math.round(r.pertinencia * 100)} %</span>
+      <span>coincide por ${VIA[r.via] || r.via}</span><span class="tag ${r.idioma === "en" ? "en" : ""}">${IDIOMA[r.idioma] || r.idioma}</span>
+      <span title="${esc(r.carpeta)}">${esc(r.carpeta.split("/").at(-1))}</span></div>
+    <div class="texto ${r.texto.length > 700 ? "corto" : ""}">${md(r.texto, terminosDe(consultaActual + " " + consultaEn))}</div>
+    <div class="zonaTrad">${t ? cajaTrad(t) : ""}</div>
+    <div class="acciones">
+      ${r.texto.length > 700 ? `<button class="sec mini" data-a="mas">Ver pasaje completo</button>` : ""}
+      ${r.idioma !== "es" ? `<button class="prim mini" data-a="traducir">${t ? "Traducir de nuevo" : "Traducir"}</button>` : ""}
+      <button class="sec mini" data-a="contexto">Leer contexto</button>
+      <button class="sec mini" data-a="capitulo">Capítulo completo</button>
+      <button class="sec mini" data-a="cita">Copiar cita</button>
+      <button class="sec mini" data-a="citapasaje">Copiar cita y pasaje</button>
+      <button class="sec mini" data-a="libro" title="Repetir la búsqueda solo en este libro">Buscar en este libro</button>
+    </div>
+  </article>`;
+}
+function cajaTrad(t) {
+  if (t.error) return `<div class="error">${esc(t.error)}</div>`;
+  if (t.cargando) return `<div class="trad"><span class="cargando"></span>Traduciendo${t.modo === "claude" ? " con Claude (unos segundos)" : ""}…</div>`;
+  return `<div class="trad"><span class="rot">Traducción ${t.modo === "claude" ? "de Claude" : "automática en este equipo"} (revísela antes de citar)</span>${md(t.texto)}</div>`;
+}
+async function traducir(id, texto, m = modo()) {
+  const previa = TRAD.get(id);
+  if (previa && previa.modo === m && previa.texto) return previa;
+  TRAD.set(id, {modo: m, cargando: true});
+  refrescarTrad(id);
+  try {
+    const d = await API("/api/traducir", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({texto, modo: m})});
+    TRAD.set(id, {modo: m, texto: d.traduccion});
+  } catch (err) { TRAD.set(id, {modo: m, error: "No se pudo traducir: " + err.message}); }
+  refrescarTrad(id);
+  return TRAD.get(id);
+}
+function refrescarTrad(id) {
+  const i = RESULTADOS.findIndex(r => r.id === id);
+  const card = i >= 0 && document.querySelector(`.res[data-i="${i}"] .zonaTrad`);
+  if (card) card.innerHTML = cajaTrad(TRAD.get(id));
+  const celda = document.querySelector(`#lCuerpo .der[data-id="${id}"]`);
+  if (celda) celda.innerHTML = celdaTrad(id);
+}
+async function traducirTodos() {
+  const b = $("#tradTodos"); b.disabled = true;
+  for (const r of RESULTADOS.filter(r => r.idioma !== "es")) {
+    if (modo() === "local" && r.idioma !== "en") continue;
+    await traducir(r.id, r.texto);
+  }
+  b.disabled = false;
+}
+$("#zonaRes").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const card = b.closest(".res"), r = RESULTADOS[+card.dataset.i];
+  const libro = {titulo: r.titulo, autor: r.autor, anio: r.anio};
+  switch (b.dataset.a) {
+    case "mas": card.querySelector(".texto").classList.remove("corto"); b.remove(); break;
+    case "traducir":
+      if (modo() === "local" && r.idioma !== "en") { TRAD.set(r.id, {error: "El traductor de este equipo solo traduce del inglés; elija Claude para este idioma."}); refrescarTrad(r.id); break; }
+      TRAD.delete(r.id); traducir(r.id, r.texto); b.textContent = "Traducir de nuevo"; break;
+    case "contexto": abrirLector(r.id, "contexto"); break;
+    case "capitulo": abrirLector(r.id, "capitulo"); break;
+    case "cita": copiar(cita(libro, r.seccion)); break;
+    case "citapasaje": {
+      const t = TRAD.get(r.id);
+      copiar(cita(libro, r.seccion) + "\n\n«" + limpio(r.texto) + "»" + (t?.texto ? `\n\nTraducción (${t.modo === "claude" ? "Claude" : "automática"}): «${t.texto}»` : ""), "Cita y pasaje copiados");
+      break;
+    }
+    case "libro": {
+      const l = LIBROS.find(x => x.ruta === r.ruta);
+      $("#carpeta").value = ""; llenarLibros();
+      $("#libro").value = [...MAPA_LIBROS].find(([, v]) => v === l)?.[0] || "";
+      buscar(); window.scrollTo({top: 0, behavior: "smooth"});
+    }
+  }
+});
+
+/* ---------- Lector: contexto, sección o capítulo, original y traducción ---------- */
+let LECTOR = null;
+async function abrirLector(id, m, desplazar = true) {
+  $("#lector").hidden = false; document.body.style.overflow = "hidden";
+  document.querySelector(`input[name=lmodo][value=${m}]`).checked = true;
+  $("#lCuerpo").innerHTML = `<p class="vacio"><span class="cargando"></span>Cargando…</p>`;
+  try {
+    const d = await API(`/api/leer?id=${id}&modo=${m}&antes=2&despues=3`);
+    LECTOR = d;
+    pintarLector(desplazar);
+  } catch (err) { $("#lCuerpo").innerHTML = `<div class="error">${esc(err.message)}</div>`; }
+}
+function celdaTrad(id) {
+  const t = TRAD.get(id);
+  if (!t) return `<span class="pend">—</span>`;
+  if (t.error) return `<div class="error">${esc(t.error)}</div>`;
+  if (t.cargando) return `<span class="pend"><span class="cargando"></span>Traduciendo…</span>`;
+  return md(t.texto);
+}
+function pintarLector(desplazar) {
+  const d = LECTOR, L = d.libro;
+  $("#lTitulo").innerHTML = `${esc(L.titulo)}${L.autor ? ` <small>· ${esc(L.autor)}</small>` : ""}`;
+  const nombres = {contexto: "Contexto del pasaje", seccion: "Sección", capitulo: "Capítulo"};
+  $("#lTramo").textContent = `${nombres[d.modo]}: ${d.titulo_tramo || "—"} · ${d.fragmentos.length} pasajes`;
+  const ajeno = d.fragmentos.some(f => f.idioma !== "es");
+  $("#lTraducir").hidden = !ajeno;
+  $("#lPrev").disabled = !d.previo; $("#lNext").disabled = !d.siguiente;
+  $("#lPrev").textContent = d.modo === "contexto" ? "◀ Más antes" : "◀ Anterior";
+  $("#lNext").textContent = d.modo === "contexto" ? "Más después ▶" : "Siguiente ▶";
+  let html = d.recortado ? `<div class="lnota">Este tramo es muy largo: se muestran ${d.fragmentos.length} pasajes alrededor del elegido.</div>` : "";
+  if (ajeno) html += `<div class="lcols"><span>Original</span><span>Traducción</span></div>`;
+  let secPrev = null;
+  for (const f of d.fragmentos) {
+    const titulo = f.seccion !== secPrev ? `<div class="sec-t">${esc(f.seccion || "")}</div>` : "";
+    secPrev = f.seccion;
+    html += `<div class="lfila ${ajeno ? "" : "uno"} ${f.id === d.centro ? "centro" : ""}" id="f${f.id}">${titulo}
+      <div class="texto">${md(f.texto, f.id === d.centro ? terminosDe(consultaActual) : [])}</div>
+      ${ajeno ? `<div class="der texto" data-id="${f.id}">${f.idioma === "es" ? "" : celdaTrad(f.id)}</div>` : ""}</div>`;
+  }
+  if (d.previo || d.siguiente) html += `<div class="lpie"><button class="sec mini" data-n="previo" ${d.previo ? "" : "disabled"}>${$("#lPrev").textContent}</button><button class="sec mini" data-n="siguiente" ${d.siguiente ? "" : "disabled"}>${$("#lNext").textContent}</button></div>`;
+  $("#lCuerpo").innerHTML = html;
+  if (desplazar) document.getElementById("f" + d.centro)?.scrollIntoView({block: "center"});
+  else $("#lCuerpo").scrollTop = 0;
+}
+function moverLector(dir) {
+  const d = LECTOR; if (!d) return;
+  const destino = dir < 0 ? d.previo : d.siguiente; if (!destino) return;
+  if (d.modo === "contexto") {   // amplía la ventana en vez de saltar
+    const ids = d.fragmentos.map(f => f.id);
+    API(`/api/leer?id=${d.centro}&modo=contexto&antes=${(ids.indexOf(d.centro)) + (dir < 0 ? 4 : 0)}&despues=${(ids.length - 1 - ids.indexOf(d.centro)) + (dir > 0 ? 4 : 0)}`)
+      .then(x => { const y = $("#lCuerpo").scrollTop, h = $("#lCuerpo").scrollHeight; LECTOR = x; pintarLector(false);
+        $("#lCuerpo").scrollTop = dir < 0 ? y + ($("#lCuerpo").scrollHeight - h) : y; });
+  } else abrirLector(destino, d.modo, false);
+}
+async function traducirLector() {
+  const d = LECTOR, b = $("#lTraducir"); b.disabled = true;
+  const m = modo();
+  const pend = d.fragmentos.filter(f => f.idioma !== "es" && !(TRAD.get(f.id)?.texto && TRAD.get(f.id).modo === m));
+  if (m === "claude" && pend.length > 8 && !confirm(`Traducir ${pend.length} pasajes con Claude puede tardar varios minutos. ¿Continuar?`)) { b.disabled = false; return; }
+  let k = 0;
+  for (const f of pend) {
+    if (LECTOR !== d) break;
+    b.textContent = `Traduciendo ${++k} de ${pend.length}…`;
+    if (m === "local" && f.idioma !== "en") { TRAD.set(f.id, {error: "Solo se traduce del inglés en este equipo; use Claude."}); refrescarTrad(f.id); continue; }
+    await traducir(f.id, f.texto, m);
+  }
+  b.textContent = "Traducir todo"; b.disabled = false;
+}
+function cerrarLector() { $("#lector").hidden = true; document.body.style.overflow = ""; LECTOR = null; }
+$("#lCerrar").onclick = cerrarLector;
+$("#lector").addEventListener("click", e => { if (e.target.id === "lector") cerrarLector(); });
+$("#lPrev").onclick = () => moverLector(-1);
+$("#lNext").onclick = () => moverLector(1);
+$("#lCuerpo").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (b) moverLector(b.dataset.n === "previo" ? -1 : 1); });
+$("#lTraducir").onclick = traducirLector;
+$("#lCita").onclick = () => LECTOR && copiar(cita(LECTOR.libro, LECTOR.titulo_tramo));
+$("#lModos").addEventListener("change", e => LECTOR && abrirLector(LECTOR.centro, e.target.value));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#lector").hidden) cerrarLector(); });
+
+/* ---------- Inicio ---------- */
+$("#form").addEventListener("submit", e => { e.preventDefault(); buscar(); });
+window.addEventListener("hashchange", () => { if (LIBROS.length) { $("#carpeta").value = ""; $("#libro").value = ""; llenarLibros(); desdeHash(); } });
+$("#carpeta").addEventListener("change", () => { const l = libroElegido(); llenarLibros(); if (l && !libroElegido()) $("#libro").value = ""; });
+$("#ingles").addEventListener("change", e => localStorage.setItem("biblioteca-ingles", e.target.checked ? "1" : "0"));
+iniciar();
+$("#q").focus();
+</script>
+</body>
+</html>
